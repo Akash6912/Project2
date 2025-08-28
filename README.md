@@ -78,3 +78,61 @@ A massive thank you to our community sponsors!
 - [Vercel](https://bit.ly/fem-vercel) offers an amazing website hosting service, which is super simple to set up. Just connect your GitHub account, point to a repo and your site will be deployed. Perfect for your website and frontend hosting needs - especially since it's free to get started!
 - [Sizzy](https://bit.ly/fm-sizzy) is an extremely useful browser designed specifically to improve a developer's workflow when building websites. You can fire up multiple device emulators and run them all in sync while building out your web pages. Perfect for helping build fully responsive websites!
 - [Dracula PRO](https://bit.ly/fem-dracula) is a beautiful dark theme to help keep you focused and productive while you code. The theme isn't just for your editor either. You can also apply it to your most-used apps like your terminal and even Slack!
+
+### Telegram Swap Bot (Base Chain)
+
+This bot swaps from ETH to any token on Base using the 0x Swap API.
+
+#### Features
+- Swap command via Telegram: `/swap <amount_eth> <token>` (symbol or address)
+- Uses 0x Aggregator on Base (`https://base.api.0x.org`)
+- Token resolution and caching from 0x tokens endpoint
+- Basic allowlist for Telegram user IDs
+- Configurable slippage
+
+#### Requirements
+- Python 3.10+
+- A Base RPC endpoint (e.g., `https://mainnet.base.org`, or Alchemy/Infura)
+- A funded wallet private key with ETH on Base (for gas + swaps)
+
+#### Setup
+1. Create a bot with BotFather and get the token.
+2. Copy `.env.example` to `.env` and fill values:
+```
+TELEGRAM_BOT_TOKEN=...
+BASE_RPC_URL=...
+WALLET_PRIVATE_KEY=0x...
+ALLOWED_USER_IDS=12345678,987654321
+SLIPPAGE_BPS=100
+```
+3. Create a virtual environment and install deps:
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+4. Run the bot:
+```
+python -m bot.main
+```
+Optionally check config only:
+```
+python -m bot.main --check
+```
+
+#### Usage
+In Telegram chat with your bot:
+```
+/swap 0.01 USDC
+```
+The bot will preview the quote and ask for confirmation.
+
+#### Security Notes
+- The bot holds a private key. Keep `.env` and the host secure.
+- Consider running the bot on a dedicated wallet with limited funds.
+- Use `ALLOWED_USER_IDS` to restrict access.
+- Slippage and MEV risk exist; 0x quotes attempt to mitigate but are not guaranteed.
+
+#### Notes
+- Native ETH sells are supported; buy token must be supported by 0x on Base.
+- If a token isn’t found by symbol, pass the contract address.
